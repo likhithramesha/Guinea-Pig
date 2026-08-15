@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en" data-run="1" data-mode="demo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost — Interview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,16..72,400;0,16..72,500;1,16..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF1F5; --paper:#FFFFFF; --panel:#FBFCFE; --inset:#F1F4F8;
+    --line:#E5E9F0; --line-strong:#D3DAE4;
+    --ink:#0B1220; --ink-2:#2B3648; --ink-dim:#647087; --ink-faint:#9AA4B5;
+    --signal:#F59E0B; --signal-600:#D97706; --signal-700:#B45309;
+    --signal-50:#FFF8EB; --signal-100:#FEEFCF; --signal-200:#FADFA0;
+    --alert:#DC2626; --alert-50:#FEF4F3; --alert-200:#F6BEB6;
+    --live:#12A150; --live-50:#F0FBF3; --live-200:#B9E6C7;
+    --chrome:"Space Grotesk",system-ui,sans-serif;
+    --serif:"Newsreader",Georgia,serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --sh-sm:0 1px 2px rgba(11,18,32,.05);
+    --sh:0 2px 6px -1px rgba(11,18,32,.07),0 1px 2px rgba(11,18,32,.04);
+    --sh-md:0 10px 28px -8px rgba(11,18,32,.14),0 2px 6px -2px rgba(11,18,32,.06);
+    --sh-warm:0 12px 30px -10px rgba(217,119,6,.28),0 2px 6px -2px rgba(11,18,32,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;color:var(--ink-2);font-family:var(--chrome);
+    -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;height:100vh;overflow:hidden;
+    background:
+      radial-gradient(720px 380px at 100% -8%, rgba(245,158,11,.09), transparent 62%),
+      radial-gradient(600px 400px at -6% 110%, rgba(11,18,32,.05), transparent 60%),
+      linear-gradient(180deg,#F3F5F9,#E9EDF3)}
+  .label{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+
+  /* ---------- case bar ---------- */
+  .casebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 22px;
+    background:linear-gradient(180deg,#fff,#fbfcfe);border-bottom:1px solid var(--line);box-shadow:var(--sh-sm);z-index:6}
+  .brand{display:flex;align-items:center;gap:9px;padding-right:16px;margin-right:2px;border-right:1px solid var(--line)}
+  .mark{width:20px;height:20px;border-radius:50%;
+    background:conic-gradient(from 210deg,var(--ink) 0 50%,transparent 50% 100%);
+    border:1.5px solid var(--ink);flex:none}
+  .brand b{font-weight:700;letter-spacing:.22em;font-size:13px;color:var(--ink)}
+  .case-id{font-weight:600;color:var(--ink);letter-spacing:.01em}
+  .case-meta{font-family:var(--mono);font-size:12px;color:var(--ink-dim)}
+  .dot{color:var(--line-strong);margin:0 5px}
+  .mem-badge{font-family:var(--mono);font-size:11px;letter-spacing:.02em;padding:5px 11px;border-radius:7px;
+    border:1px solid var(--line);background:var(--inset);color:var(--ink-dim);text-transform:uppercase;white-space:nowrap;
+    display:flex;align-items:center;gap:7px;transition:.25s}
+  .mem-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink-faint)}
+  [data-run="2"] .mem-badge{color:var(--signal-700);border-color:var(--signal-200);background:var(--signal-50)}
+  [data-run="2"] .mem-badge::before{background:var(--signal);box-shadow:0 0 0 3px var(--signal-100)}
+  .mode-pill{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;
+    border-radius:6px;border:1px solid var(--line);color:var(--ink-dim);background:var(--inset);white-space:nowrap}
+  .mode-pill.live{color:#0a7d33;border-color:var(--live-200);background:var(--live-50)}
+  .mode-pill.live::before{content:"● ";color:var(--live)}
+  .reset-btn{font-family:var(--mono);font-size:10.5px;color:var(--ink-dim);background:#fff;border:1px solid var(--line-strong);
+    border-radius:7px;padding:5px 10px;cursor:pointer;display:none}
+  [data-mode="live"] .reset-btn{display:inline-block}
+  .reset-btn:hover{color:var(--ink);border-color:var(--ink-dim)}
+  .spacer{flex:1}
+  .runtoggle{display:flex;background:var(--inset);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+  .runtoggle button{font-family:var(--chrome);font-size:12px;font-weight:600;background:transparent;color:var(--ink-dim);
+    border:0;padding:6px 13px;border-radius:6px;cursor:pointer;transition:.18s}
+  .runtoggle button.on{background:#fff;color:var(--ink);box-shadow:var(--sh-sm)}
+
+  /* ---------- split ---------- */
+  .stage{position:relative;display:grid;grid-template-columns:1.34fr 1fr;flex:1;min-height:0}
+  .beam{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
+  .beam path{fill:none;stroke:var(--signal);stroke-width:1.6;opacity:.6;stroke-linecap:round;
+    stroke-dasharray:1;stroke-dashoffset:1;animation:draw .55s ease forwards}
+  .beam circle{fill:var(--signal)}
+  @keyframes draw{to{stroke-dashoffset:0}}
+
+  /* ===== LEFT: interview ===== */
+  .interview{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(255,255,255,.4),transparent 30%)}
+  .pane-label{padding:16px 24px 10px}
+  .thread{flex:1;overflow-y:auto;padding:4px 24px 26px;display:flex;flex-direction:column;gap:17px;scroll-behavior:smooth}
+  .run{display:none;flex-direction:column;gap:17px}
+  [data-mode="demo"][data-run="1"] .run.r1{display:flex}
+  [data-mode="demo"][data-run="2"] .run.r2{display:flex}
+  .livethread{display:none;flex-direction:column;gap:17px}
+  [data-mode="live"] .livethread{display:flex}
+  .thread>.run>*,.livethread>*{animation:rise .45s cubic-bezier(.2,.7,.3,1) both}
+  .run>*:nth-child(2){animation-delay:.05s}
+  .run>*:nth-child(3){animation-delay:.1s}
+  .run>*:nth-child(4){animation-delay:.15s}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .coldstart{font-family:var(--mono);font-size:12px;color:var(--ink-faint);
+    border-left:2px solid var(--line-strong);padding:5px 0 5px 13px}
+
+  .whom{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:600;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--ink-faint);margin-bottom:7px}
+  .av{width:16px;height:16px;border-radius:50%;background:conic-gradient(from 210deg,var(--ink-dim) 0 50%,#cfd6e0 50% 100%);flex:none}
+
+  .pm{align-self:flex-end;max-width:74%}
+  .pm .whom{justify-content:flex-end}
+  .pm .bubble{background:#fff;border:1px solid var(--line);box-shadow:var(--sh-sm);
+    border-radius:13px 13px 3px 13px;padding:11px 15px;font-size:14px;line-height:1.5;color:var(--ink-2)}
+
+  .ghost{align-self:flex-start;max-width:90%}
+  .ghost .av{background:conic-gradient(from 210deg,var(--signal-600) 0 50%,var(--signal-100) 50% 100%)}
+  .ghost-msg{width:100%;text-align:left;cursor:pointer;color:var(--ink-2);position:relative;
+    background:#fff;border:1px solid var(--line);border-left:2.5px solid var(--line-strong);
+    border-radius:3px 14px 14px 14px;padding:15px 18px;box-shadow:var(--sh);font-family:inherit;
+    transition:border-color .2s,box-shadow .25s,background .25s,transform .2s}
+  .ghost-msg:hover{border-left-color:var(--signal-200);box-shadow:var(--sh-md);transform:translateY(-1px)}
+  .ghost-msg.active{border-left-color:var(--signal);
+    background:linear-gradient(180deg,var(--signal-50),#fff 70%);box-shadow:var(--sh-warm)}
+  .ghost-msg:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .say{font-family:var(--serif);font-size:16.5px;line-height:1.6;color:var(--ink);letter-spacing:.004em}
+  .say em{font-style:italic}
+  .ghost-msg.thinking{opacity:.75;cursor:default}
+  .ghost-msg.thinking .say{color:var(--ink-dim)}
+  .dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--signal);margin-right:4px;
+    animation:blink 1s infinite}
+  .dots i:nth-child(2){animation-delay:.2s} .dots i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+  .errline{font-family:var(--mono);font-size:12px;color:var(--alert);background:var(--alert-50);
+    border:1px solid var(--alert-200);border-radius:9px;padding:10px 13px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+  .chip{font-family:var(--mono);font-size:11px;color:var(--signal-700);background:var(--signal-50);
+    border:1px solid var(--signal-200);padding:3px 9px 3px 8px;border-radius:7px;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px}
+  .chip::before{content:"";width:3px;height:11px;border-radius:2px;background:var(--signal);flex:none}
+  .meta{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .conf{font-family:var(--mono);font-size:11px;color:var(--ink-dim);display:flex;align-items:center;gap:9px}
+  .bar{width:72px;height:6px;border-radius:4px;background:var(--inset);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(11,18,32,.03)}
+  .bar>i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--signal),var(--signal-600));transition:width .5s ease}
+  .unknown{font-family:var(--serif);font-size:13.5px;color:var(--ink-dim);font-style:italic;display:flex;gap:9px;align-items:baseline;flex:1;min-width:200px}
+  .unknown b{font-family:var(--mono);font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--ink-2);background:var(--inset);border:1px solid var(--line-strong);padding:3px 7px;border-radius:6px;white-space:nowrap}
+
+  .memcard{position:relative;overflow:hidden;border-radius:14px;padding:16px 18px;box-shadow:var(--sh);
+    background:linear-gradient(180deg,var(--alert-50),#fff 80%);border:1px solid var(--alert-200)}
+  .memcard::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--alert)}
+  .memcard .warn{color:var(--alert);font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;
+    text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;gap:7px}
+  .memcard h4{margin:0 0 5px;font-size:15.5px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+  .memcard p{margin:0;font-family:var(--serif);font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+  .memcard .known{font-family:var(--mono);font-size:12.5px;color:var(--signal-700);background:var(--signal-50);
+    border:1px solid var(--signal-200);padding:1px 7px;border-radius:6px}
+
+  .composer{border-top:1px solid var(--line);padding:15px 24px;display:flex;gap:11px;background:linear-gradient(180deg,#fbfcfe,#fff)}
+  .composer input{flex:1;background:#fff;border:1px solid var(--line-strong);border-radius:11px;padding:12px 15px;
+    color:var(--ink);font-family:var(--chrome);font-size:14px;box-shadow:var(--sh-sm)}
+  .composer input::placeholder{color:var(--ink-faint)}
+  .composer input:focus{outline:2px solid var(--signal);outline-offset:0;border-color:var(--signal)}
+  .composer button{font-family:var(--chrome);font-weight:600;font-size:14px;color:#fff;border:0;border-radius:11px;
+    padding:0 22px;cursor:pointer;background:linear-gradient(180deg,#1D2A3F,var(--ink));box-shadow:var(--sh);transition:.18s}
+  .composer button:hover{transform:translateY(-1px);box-shadow:var(--sh-md)}
+  .composer button:disabled{opacity:.5;cursor:default;transform:none}
+
+  /* ===== RIGHT COLUMN: evidence + memory ===== */
+  .rightcol{display:flex;flex-direction:column;min-height:0}
+  .evidence{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--panel);
+    background-image:linear-gradient(rgba(11,18,32,.022) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(11,18,32,.022) 1px,transparent 1px);
+    background-size:24px 24px}
+  .ev-head{padding:16px 22px 12px;display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(180deg,#fff,rgba(255,255,255,0));border-bottom:1px solid transparent}
+  .ev-head .pane-label{padding:0}
+  .reading{font-family:var(--mono);font-size:11px;color:var(--ink-faint);display:flex;align-items:center;gap:7px;transition:color .2s}
+  .reading::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--line-strong);transition:.2s}
+  .reading.live{color:var(--signal-700)}
+  .reading.live::before{background:var(--signal);box-shadow:0 0 0 3px var(--signal-100)}
+  .track{flex:1;overflow-y:auto;padding:10px 22px 24px;position:relative}
+  .track::before{content:"";position:absolute;left:35px;top:16px;bottom:24px;width:1.5px;
+    background:linear-gradient(180deg,var(--line),var(--line) 90%,transparent)}
+  .ev{position:relative;display:grid;grid-template-columns:44px 1fr;gap:13px;padding:10px 0;align-items:start;transition:opacity .25s}
+  .ev .node{position:relative;z-index:1;width:12px;height:12px;border-radius:50%;background:#fff;
+    border:2px solid var(--line-strong);margin:3px auto 0;transition:all .25s}
+  .ev .t{grid-column:1;font-family:var(--mono);font-size:10px;color:var(--ink-faint);text-align:center;margin-top:1px}
+  .ev .body{grid-column:2}
+  .ev .type{font-family:var(--mono);font-size:12.5px;font-weight:500;color:var(--ink-2);letter-spacing:.01em}
+  .ev .detail{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-top:3px}
+  .track.reading .ev:not(.lit){opacity:.38}
+  .ev.lit .node{background:var(--signal);border-color:var(--signal);box-shadow:0 0 0 5px var(--signal-100),0 4px 12px -2px rgba(217,119,6,.5)}
+  .ev.lit .type{color:var(--signal-700)}
+  .ev.lit .detail{color:var(--ink-2)}
+  .ev.lit::after{content:"";position:absolute;left:-13px;right:-14px;top:2px;bottom:2px;z-index:0;border-radius:9px;
+    background:linear-gradient(90deg,var(--signal-50),rgba(255,248,235,.4));border:1px solid var(--signal-200);
+    animation:sweep .4s ease}
+  @keyframes sweep{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:none}}
+  .ev.lit>*{position:relative;z-index:1}
+
+  .footnote{padding:12px 22px;border-top:1px solid var(--line);background:rgba(255,255,255,.6);
+    font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);line-height:1.55}
+
+  /* ===== MEMORY panel (the star: persistent, cross-restart) ===== */
+  .memory{display:flex;flex-direction:column;min-height:0;max-height:46%;
+    border-top:1px solid var(--line-strong);background:linear-gradient(180deg,#fff,#fbfcfe)}
+  .mem-head{padding:13px 22px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .mem-persist{font-family:var(--mono);font-size:10px;color:var(--ink-faint);display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .mem-persist::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 3px var(--signal-100)}
+  .mem-body{overflow-y:auto;padding:2px 22px 16px;display:flex;flex-direction:column;gap:11px}
+  .mem-empty{font-family:var(--mono);font-size:12px;color:var(--ink-faint);border-left:2px solid var(--line-strong);
+    padding:8px 0 8px 13px;line-height:1.55}
+  .pat{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;padding:13px 15px 14px;
+    background:#fff;box-shadow:var(--sh-sm)}
+  .pat::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--signal)}
+  .pat-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .pat-sig{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--signal-700);letter-spacing:.01em}
+  .pat-count{font-family:var(--mono);font-size:11px;color:var(--ink-dim);white-space:nowrap}
+  .pat-count b{font-size:16px;color:var(--ink);display:inline-block}
+  .pat-count .tick{color:var(--signal-700);margin-left:6px}
+  .pat-desc{margin:0 0 11px;font-family:var(--serif);font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+  .pat-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .pat-sessions{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+  .pill{font-family:var(--mono);font-size:10.5px;color:var(--ink-dim);background:var(--inset);
+    border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+  @keyframes pop{0%{transform:scale(1)}42%{transform:scale(1.22)}100%{transform:scale(1)}}
+  .pat.grew .pat-count b{animation:pop .55s ease;color:var(--signal-700)}
+  .pat.grew{box-shadow:var(--sh-warm)}
+
+  @media (max-width:900px){
+    .stage{grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr)}
+    .rightcol{border-top:1px solid var(--line)}
+    .memory{max-height:none}
+    .beam{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+    .beam path{stroke-dashoffset:0}
+  }
+</style>
+</head>
+<body>
+
+  <header class="casebar">
+    <div class="brand"><span class="mark"></span><b>GHOST</b></div>
+    <span class="case-id" id="caseId">user_4028</span>
+    <span class="case-meta" id="caseMeta"><span class="dot">·</span>abandoned_cart<span class="dot">·</span>funnel: checkout</span>
+    <span class="mem-badge" id="memBadge">memory: empty · cold start</span>
+    <span class="mode-pill" id="modePill">demo</span>
+    <button class="reset-btn" id="resetBtn" title="Empty patterns, re-seed sessions">reset demo</button>
+    <span class="spacer"></span>
+    <div class="runtoggle" role="tablist" aria-label="Demo run">
+      <button id="r1" class="on" aria-selected="true">Run 1 · naive</button>
+      <button id="r2" aria-selected="false">Run 2 · remembers</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <svg class="beam" id="beam" aria-hidden="true"></svg>
+
+    <!-- LEFT — INTERVIEW -->
+    <section class="interview" aria-label="Interview">
+      <div class="pane-label label">Interrogation</div>
+      <div class="thread" id="thread">
+
+        <!-- RUN 1 (demo) -->
+        <div class="run r1">
+          <div class="coldstart">boot · no prior context on this product · 0 patterns in memory</div>
+
+          <div class="pm"><div class="whom">You · PM</div>
+            <div class="bubble">Why did you abandon your cart at checkout?</div></div>
+
+          <div class="ghost"><div class="whom"><span class="av"></span>Ghost · user_4028</div>
+            <button class="ghost-msg" data-cites="1,2">
+              <div class="say">I made it to checkout and started filling in my shipping details — I clicked through, focused the ZIP field… and that's where things went sideways for me.</div>
+              <div class="chips"><span class="chip">click checkout_btn</span><span class="chip">focus shipping_zip</span></div>
+              <div class="meta"><span class="conf">confidence <span class="bar"><i style="width:70%"></i></span> 0.70</span></div>
+            </button>
+          </div>
+
+          <div class="pm"><div class="whom">You · PM</div>
+            <div class="bubble">Why, though? What frustrated you?</div></div>
+
+          <div class="ghost"><div class="whom"><span class="av"></span>Ghost · user_4028</div>
+            <button class="ghost-msg" data-cites="3,4">
+              <div class="say">Here's the honest answer: I can't tell you <em>why</em> from what I did. What the trace shows is that I sat on the shipping ZIP field for over two minutes, then hit back three times in a row and left.</div>
+              <div class="chips"><span class="chip">idle 124s · shipping_zip</span><span class="chip">back_click ×3 rapid</span></div>
+              <div class="meta">
+                <span class="conf">confidence <span class="bar"><i style="width:52%"></i></span> 0.52</span>
+                <span class="unknown"><b>can't infer</b> motive isn't in the data — the stall could be a confusing ZIP format, a phone call, or second thoughts. The trace can't say which.</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- RUN 2 (demo) -->
+        <div class="run r2">
+          <div class="ghost"><div class="whom"><span class="av"></span>Ghost · memory</div>
+            <div class="memcard">
+              <span class="warn">⚠ pattern recognized on load</span>
+              <h4>I've seen this shape before.</h4>
+              <p>Before you ask anything — this session matches
+                <span class="known">checkout_zip_hesitation_backout</span>, a friction pattern I diagnosed last session.
+                Predicted cause: a stall on the shipping-ZIP field, then a fast exit. Seen in 1 prior session. Confidence 0.55.</p>
+            </div>
+          </div>
+
+          <div class="pm"><div class="whom">You · PM</div>
+            <div class="bubble">Confirm it — is this the same thing?</div></div>
+
+          <div class="ghost"><div class="whom"><span class="av"></span>Ghost · user_5091</div>
+            <button class="ghost-msg" data-cites="1,3,4">
+              <div class="say">Same signature as the last one: I focused the shipping ZIP field, stalled on it for a minute and a half, then rapidly backed out and left. That's the second user with this exact trace — I'm raising confidence to 0.70 and logging this session as corroboration.</div>
+              <div class="chips"><span class="chip">focus shipping_zip</span><span class="chip">idle 88s</span><span class="chip">back_click ×4 rapid</span></div>
+              <div class="meta"><span class="conf">confidence <span class="bar"><i style="width:70%"></i></span> 0.70 ▲</span></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- LIVE thread (populated from the server) -->
+        <div class="livethread" id="liveThread"></div>
+
+      </div>
+
+      <div class="composer">
+        <input id="ask" placeholder="Ask the ghost…" aria-label="Ask the ghost">
+        <button id="askBtn">Ask</button>
+      </div>
+    </section>
+
+    <!-- RIGHT — EVIDENCE + MEMORY -->
+    <aside class="rightcol" aria-label="Evidence and memory">
+      <div class="evidence">
+        <div class="ev-head">
+          <span class="pane-label label">Evidence · one session</span>
+          <span class="reading" id="reading">at rest</span>
+        </div>
+        <div class="track" id="track"><!-- rendered by JS --></div>
+        <div class="footnote">Passive by design — no filter, sort, or search.
+          Events highlight only when the ghost cites them.</div>
+      </div>
+
+      <section class="memory" aria-label="Memory">
+        <div class="mem-head">
+          <span class="pane-label label" style="padding:0">Memory · learned patterns</span>
+          <span class="mem-persist">MongoDB · survives restart</span>
+        </div>
+        <div class="mem-body" id="memBody"><!-- rendered by JS --></div>
+      </section>
+    </aside>
+
+  </div>
+
+<script>
+  const stage  = document.querySelector('.stage');
+  const beam   = document.getElementById('beam');
+  const track  = document.getElementById('track');
+  const reading= document.getElementById('reading');
+  const memBody= document.getElementById('memBody');
+  const badge  = document.getElementById('memBadge');
+  const modePill=document.getElementById('modePill');
+  const liveThread=document.getElementById('liveThread');
+  const root   = document.documentElement;
+  let evs = [];
+  let current = null;
+  let runN = '1';
+  let MODE = 'demo';
+  const lastCounts = {};
+
+  // ---- authored session fixtures (mirrors seed_data.py; the DEMO fallback) ----
+  const SESS = {
+    user_4028:{outcome:'abandoned_cart',funnel_stage:'checkout',events:[
+      {t:0,type:'page_view',page:'/cart'},{t:4200,type:'click',target:'checkout_btn'},
+      {t:5100,type:'form_focus',field:'shipping_zip'},{t:129000,type:'idle',field:'shipping_zip',idle_ms:124000},
+      {t:131000,type:'back_click',rapid:true,count:3},{t:134000,type:'exit',page:'/cart'}]},
+    user_5091:{outcome:'abandoned_cart',funnel_stage:'checkout',events:[
+      {t:0,type:'page_view',page:'/checkout'},{t:2600,type:'form_focus',field:'shipping_zip'},
+      {t:3400,type:'keypress',field:'shipping_zip',keys:2},{t:91400,type:'idle',field:'shipping_zip',idle_ms:88000},
+      {t:93000,type:'back_click',rapid:true,count:4},{t:95200,type:'form_focus',field:'promo_code'},
+      {t:97000,type:'exit',page:'/checkout'}]},
+    user_7734:{outcome:'purchase',funnel_stage:'checkout',events:[
+      {t:0,type:'page_view',page:'/cart'},{t:1800,type:'click',target:'checkout_btn'},
+      {t:2400,type:'form_focus',field:'shipping_zip'},{t:3100,type:'form_input',field:'shipping_zip',value:'94107'},
+      {t:5200,type:'click',target:'place_order'},{t:6100,type:'page_view',page:'/confirmation'},
+      {t:6300,type:'purchase',order_total:42.0}]}
+  };
+  const runSession = {'1':'user_4028','2':'user_5091'};
+  const demoMemory = {
+    '1':[],
+    '2':[{signature:'checkout_zip_hesitation_backout',
+          description:'Users stall on the shipping-zip field, then rapidly back out of checkout.',
+          corroboration_count:2,confidence:0.70,corroborating_sessions:['user_4028','user_5091'],_tick:'▲ +1 this session'}]
+  };
+
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtTime=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+
+  function eventDetail(ev){switch(ev.type){
+    case 'idle':return `${ev.field} · idle_ms ${ev.idle_ms}`;
+    case 'back_click':return `${ev.rapid?'rapid · ':''}count ${ev.count}`;
+    case 'page_view':case 'exit':return ev.page||'';
+    case 'click':return ev.target||'';
+    case 'form_focus':return ev.field||'';
+    case 'keypress':return `${ev.field} · keys ${ev.keys}`;
+    case 'form_input':return `${ev.field} = ${ev.value}`;
+    case 'purchase':return `order_total ${ev.order_total}`;
+    default:return '';}}
+  function eventLabel(ev){if(!ev)return 'event';switch(ev.type){
+    case 'idle':return `idle ${Math.round(ev.idle_ms/1000)}s · ${ev.field}`;
+    case 'back_click':return `back_click ×${ev.count}${ev.rapid?' rapid':''}`;
+    case 'click':return `click ${ev.target}`;
+    case 'form_focus':return `focus ${ev.field}`;
+    case 'keypress':return `keypress ${ev.field}`;
+    case 'page_view':return `view ${ev.page}`;
+    case 'exit':return `exit ${ev.page}`;
+    case 'form_input':return `input ${ev.field}`;
+    case 'purchase':return `purchase ${ev.order_total}`;
+    default:return ev.type;}}
+
+  function renderTimeline(events){
+    track.innerHTML = events.map((ev,i)=>
+      `<div class="ev" data-idx="${i}"><span class="t">${fmtTime(ev.t)}</span><span class="node"></span>`+
+      `<div class="body"><div class="type">${esc(ev.type)}</div><div class="detail">${esc(eventDetail(ev))}</div></div></div>`
+    ).join('');
+    evs = [...track.querySelectorAll('.ev')];
+    track.classList.remove('reading');
+    reading.textContent='at rest'; reading.classList.remove('live');
+    beam.innerHTML='';
+  }
+
+  const clearLit = ()=>evs.forEach(e=>e.classList.remove('lit'));
+  function drawBeam(msg){
+    if(!msg||window.innerWidth<=900){beam.innerHTML='';return;}
+    const s=stage.getBoundingClientRect();
+    beam.setAttribute('viewBox','0 0 '+s.width+' '+s.height);
+    const m=msg.getBoundingClientRect();
+    const x1=m.right-s.left-1, y1=m.top-s.top+Math.min(m.height/2,60);
+    let out='';
+    evs.filter(e=>e.classList.contains('lit')).forEach(e=>{
+      const n=e.querySelector('.node').getBoundingClientRect();
+      const x2=n.left-s.left+n.width/2, y2=n.top-s.top+n.height/2, cx=(x1+x2)/2;
+      out+='<path pathLength="1" d="M '+x1+' '+y1+' C '+cx+' '+y1+', '+cx+' '+y2+', '+x2+' '+y2+'"/>';
+      out+='<circle cx="'+x2+'" cy="'+y2+'" r="2.5"/>';
+    });
+    beam.innerHTML=out;
+  }
+  function ignite(msg){
+    if(!msg)return;
+    current=msg;
+    document.querySelectorAll('.ghost-msg.active').forEach(m=>m.classList.remove('active'));
+    msg.classList.add('active');
+    clearLit(); track.classList.add('reading');
+    (msg.dataset.cites||'').split(',').filter(Boolean).map(Number)
+      .forEach(i=>{const el=evs.find(e=>+e.dataset.idx===i); if(el) el.classList.add('lit');});
+    const n=track.querySelectorAll('.ev.lit').length;
+    reading.textContent='reading '+n+' event'+(n!==1?'s':''); reading.classList.add('live');
+    requestAnimationFrame(()=>drawBeam(msg));
+  }
+  const bindGhost=msg=>{msg.addEventListener('click',()=>ignite(msg));msg.addEventListener('focus',()=>ignite(msg));};
+  document.querySelectorAll('.ghost-msg').forEach(bindGhost);
+
+  // ---------- memory panel ----------
+  function renderMemory(pats){
+    const list = pats||[];
+    if(!list.length){
+      memBody.innerHTML='<div class="mem-empty">No patterns yet — this detective has never seen your product. Cold start.</div>';
+      badge.textContent='memory: empty · cold start';
+      return;
+    }
+    memBody.innerHTML = list.map(p=>{
+      const grew = p._tick || (lastCounts[p.signature]!==undefined && p.corroboration_count>lastCounts[p.signature]);
+      lastCounts[p.signature]=p.corroboration_count;
+      const tick = p._tick ? p._tick : (grew?'▲ +1':'');
+      const sessions=(p.corroborating_sessions||[]).map(s=>`<span class="pill">${esc(s)}</span>`).join('');
+      return `<article class="pat ${grew?'grew':''}">
+        <div class="pat-top"><span class="pat-sig">${esc(p.signature)}</span>
+          <span class="pat-count"><b>${p.corroboration_count}</b> session${p.corroboration_count!==1?'s':''}${tick?`<span class="tick">${tick}</span>`:''}</span></div>
+        <p class="pat-desc">${esc(p.description)}</p>
+        <div class="pat-meta">
+          <span class="conf">confidence <span class="bar"><i style="width:${Math.round(p.confidence*100)}%"></i></span> ${p.confidence.toFixed(2)}</span>
+          <span class="pat-sessions">${sessions}</span></div>
+      </article>`;
+    }).join('');
+    const total=list.reduce((a,p)=>a+p.corroboration_count,0);
+    badge.textContent=`memory: ${list.length} pattern${list.length!==1?'s':''} · ${total} session${total!==1?'s':''}`;
+  }
+
+  // ---------- run switching ----------
+  const r1=document.getElementById('r1'), r2=document.getElementById('r2');
+  const caseId=document.getElementById('caseId'), caseMeta=document.getElementById('caseMeta');
+  function setToggle(n){
+    r1.classList.toggle('on',n==='1'); r1.setAttribute('aria-selected',n==='1');
+    r2.classList.toggle('on',n==='2'); r2.setAttribute('aria-selected',n==='2');
+  }
+  async function setRun(n){
+    runN=n; root.dataset.run=n; setToggle(n);
+    const sid=runSession[n]; const s=SESS[sid];
+    caseId.textContent=sid; caseMeta.innerHTML=`<span class="dot">·</span>${esc(s.outcome)}<span class="dot">·</span>funnel: ${esc(s.funnel_stage)}`;
+    document.querySelectorAll('.ghost-msg.active').forEach(m=>m.classList.remove('active'));
+    if(MODE==='live'){ await buildLiveRun(sid); }
+    else {
+      renderTimeline(s.events);
+      renderMemory(demoMemory[n]);
+      const last=[...document.querySelectorAll('.run.r'+n+' .ghost-msg')].pop();
+      if(last) setTimeout(()=>ignite(last),240);
+    }
+  }
+  r1.onclick=()=>setRun('1'); r2.onclick=()=>setRun('2');
+
+  // ---------- live mode ----------
+  async function api(path,opts){const r=await fetch(path,opts);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||('HTTP '+r.status));return j.data;}
+  async function refreshMemory(){try{renderMemory(await api('/api/patterns'));}catch(e){}}
+
+  async function buildLiveRun(sid){
+    liveThread.innerHTML='';
+    let data;
+    try{ data = await api('/api/session/'+sid); }
+    catch(e){ renderTimeline(SESS[sid].events); liveThread.innerHTML=`<div class="errline">${esc(e.message)}</div>`; return; }
+    SESS[sid]=Object.assign(SESS[sid]||{},{events:data.session.events,outcome:data.session.outcome,funnel_stage:data.session.funnel_stage});
+    renderTimeline(data.session.events);
+    const cold=document.createElement('div'); cold.className='coldstart';
+    cold.textContent = data.pre_diagnosis ? 'memory hit on load · pattern matched before any question'
+                                          : 'no prior pattern for this shape · investigating from scratch';
+    liveThread.appendChild(cold);
+    if(data.pre_diagnosis){
+      const pd=data.pre_diagnosis, card=document.createElement('div'); card.className='ghost';
+      card.innerHTML=`<div class="whom"><span class="av"></span>Ghost · memory</div>
+        <div class="memcard"><span class="warn">⚠ pattern recognized on load</span>
+          <h4>I've seen this shape before.</h4>
+          <p>This session matches <span class="known">${esc(pd.signature)}</span>. ${esc(pd.description)}
+             Seen in ${pd.corroboration_count} prior session${pd.corroboration_count!==1?'s':''}. Confidence ${pd.confidence.toFixed(2)}.</p></div>`;
+      liveThread.appendChild(card);
+    }
+    const hint=document.createElement('div'); hint.className='coldstart';
+    hint.textContent='Ask the ghost a question below — every claim will cite the telemetry.';
+    liveThread.appendChild(hint);
+    await refreshMemory();
+  }
+
+  const askInput=document.getElementById('ask'), askBtn=document.getElementById('askBtn');
+  function scrollThread(){const t=document.getElementById('thread');t.scrollTop=t.scrollHeight;}
+  function pmNode(text){const d=document.createElement('div');d.className='pm';
+    d.innerHTML=`<div class="whom">You · PM</div><div class="bubble">${esc(text)}</div>`;return d;}
+  function thinkingNode(){const d=document.createElement('div');d.className='ghost';
+    d.innerHTML=`<div class="whom"><span class="av"></span>Ghost</div>
+      <div class="ghost-msg thinking"><div class="say"><span class="dots"><i></i><i></i><i></i></span> reading the telemetry…</div></div>`;return d;}
+  function ghostNode(g,sid){
+    const events=SESS[sid].events;
+    const cites=(g.grounding||[]).map(x=>x.event_index);
+    const chips=(g.grounding||[]).map(x=>`<span class="chip">${esc(eventLabel(events[x.event_index]))}</span>`).join('');
+    const conf=(g.grounding&&g.grounding.length)?Math.max(...g.grounding.map(x=>x.confidence)):0.5;
+    const d=document.createElement('div'); d.className='ghost';
+    d.innerHTML=`<div class="whom"><span class="av"></span>Ghost · ${esc(sid)}</div>
+      <button class="ghost-msg" data-cites="${esc(cites.join(','))}">
+        <div class="say">${esc(g.reply)}</div>
+        <div class="chips">${chips}</div>
+        <div class="meta"><span class="conf">confidence <span class="bar"><i style="width:${Math.round(conf*100)}%"></i></span> ${conf.toFixed(2)}</span>
+          ${g.unknowns?`<span class="unknown"><b>can't infer</b> ${esc(g.unknowns)}</span>`:''}</div>
+      </button>`;
+    return d;
+  }
+  async function askLive(q){
+    const sid=runSession[runN];
+    liveThread.appendChild(pmNode(q)); scrollThread();
+    const think=thinkingNode(); liveThread.appendChild(think); scrollThread();
+    askBtn.disabled=true; askInput.disabled=true;
+    try{
+      const data=await api('/api/interview/'+sid,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+      const node=ghostNode(data.grounded,sid); think.replaceWith(node);
+      const msg=node.querySelector('.ghost-msg'); bindGhost(msg); ignite(msg); scrollThread();
+      renderMemory(await api('/api/patterns'));  // count ticks live
+    }catch(e){
+      const err=document.createElement('div'); err.className='ghost';
+      err.innerHTML=`<div class="errline">${esc(e.message)}</div>`; think.replaceWith(err);
+    }finally{ askBtn.disabled=false; askInput.disabled=false; askInput.value=''; askInput.focus(); }
+  }
+  askBtn.onclick=()=>{
+    const q=askInput.value.trim(); if(!q)return;
+    if(MODE==='live'){ askLive(q); }
+    else { alert('Live interviews need the server:\n\n  uv run python serve.py\n\nthen open http://127.0.0.1:8000'); }
+  };
+  askInput.addEventListener('keydown',e=>{if(e.key==='Enter')askBtn.click();});
+
+  document.getElementById('resetBtn').onclick=async()=>{
+    try{ await api('/api/reset',{method:'POST'}); for(const k in lastCounts)delete lastCounts[k]; await setRun('1'); }catch(e){}
+  };
+
+  let rz; window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>drawBeam(current),120);});
+
+  // ---------- boot: probe for the live backend, else fall back to demo ----------
+  (async()=>{
+    try{
+      const r=await fetch('/api/patterns',{cache:'no-store'});
+      if(r.ok){ MODE='live'; root.dataset.mode='live';
+        modePill.textContent='live · atlas'; modePill.classList.add('live'); }
+    }catch(e){ /* file:// or server down → demo */ }
+    if(MODE!=='live'){ modePill.textContent='demo'; }
+    await setRun('1');
+  })();
+</script>
+</body>
+</html>

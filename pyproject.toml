@@ -1,0 +1,24 @@
+[project]
+name = "stalky"
+version = "0.1.0"
+description = "Ghost in the Clickstream — a UX-friction detective that remembers every user it's interviewed"
+requires-python = ">=3.12"
+dependencies = [
+    "pymongo>=4.9",
+    "langgraph>=0.2",
+    "langgraph-checkpoint-mongodb>=0.1",
+    "langchain-fireworks>=0.2",
+    "python-dotenv>=1.0",
+    "fastapi>=0.141.1",
+    "uvicorn[standard]>=0.52.3",
+]
+
+[dependency-groups]
+dev = [
+    "mongomock>=4.3.0",
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
